@@ -14,11 +14,13 @@ describe("MessagingWidgetView", () => {
       onTyping: vi.fn(),
     });
     const shadow = document.querySelector("#socialmanager-messaging-widget-icon")!.shadowRoot!;
+    expect(shadow.host.getAttribute("data-socialmanager-position")).toBe(config.position);
     expect(shadow.querySelector<HTMLImageElement>("[data-launcher] .open-icon img")?.src)
       .toBe("https://socialmanager.bradezrd.com/api/messaging/v1/icon.png");
     expect(shadow.querySelector<HTMLImageElement>(".header .logo")?.src)
       .toBe("https://socialmanager.bradezrd.com/api/messaging/v1/icon.png");
     view.destroy();
+    expect(document.querySelector("[data-socialmanager-position]")).toBeNull();
   });
 
   it("aísla estilos en Shadow DOM y elimina SVG peligroso", () => {

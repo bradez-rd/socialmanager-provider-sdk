@@ -12,6 +12,25 @@ Configura `theme.primaryColor`, `secondaryColor`, `mode`, `fontFamily` y `border
 
 ## Launcher
 
+El botón ocupa solo su esquina. El contenedor transparente deja pasar los clics.
+La página puede consultar el atributo `data-socialmanager-position` del anfitrión
+y reservar espacio junto a otros controles mientras el chat esté montado.
+Por ejemplo, para colocar una acción junto al chat en la esquina inferior derecha,
+define las mismas dimensiones en ambos componentes.
+
+```css
+:root {
+  --socialmanager-widget-inset: 16px;
+  --socialmanager-launcher-size: 56px;
+}
+body:has([data-socialmanager-position="bottom-right"]) .mi-accion {
+  right: calc(max(var(--socialmanager-widget-inset), env(safe-area-inset-right, 0px)) + var(--socialmanager-launcher-size) + 12px);
+}
+```
+
+Si omites estas propiedades, el SDK usa el tamaño configurado en SocialManager
+y un margen de 20 px en escritorio o 12 px en móvil.
+
 `launcher.SVG`, `openSVG` y `closeSVG` aceptan SVG declarativo. Usa `currentColor` para heredar `launcher.color`.
 
 Se eliminan o rechazan:

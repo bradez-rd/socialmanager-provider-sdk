@@ -39,6 +39,7 @@ export class MessagingWidgetView {
     this.actions = actions;
     this.host = document.createElement("div");
     this.host.id = `socialmanager-messaging-${config.widgetId}`;
+    this.host.dataset.socialmanagerPosition = config.position;
     this.host.dataset.themeMode = config.theme.mode;
     this.shadow = this.host.attachShadow({ mode: "open" });
     this.shadow.innerHTML = this.template();
@@ -64,9 +65,8 @@ export class MessagingWidgetView {
   private template(): string {
     const { config } = this;
     const position = config.position;
-    const vertical = position.startsWith("top") ? "top:20px" : "bottom:20px";
-    const horizontal = position.endsWith("right") ? "right:20px" : "left:20px";
-    const panelVertical = position.startsWith("top") ? `top:${config.launcher.size + 14}px` : `bottom:${config.launcher.size + 14}px`;
+    const vertical = position.startsWith("top") ? "top" : "bottom";
+    const horizontal = position.endsWith("right") ? "right" : "left";
     const animation = config.launcher.animation === "none" ? "" : `sm-${config.launcher.animation}`;
     const launcherSvg = sanitizeSvg(config.launcher.openSVG || config.launcher.SVG || config.SVG || "");
     const normalizedBase = (config.apiBaseUrl || window.location.origin).replace(/\/$/, "");
@@ -83,14 +83,23 @@ export class MessagingWidgetView {
       :host{all:initial;display:block;position:relative;z-index:var(--socialmanager-widget-z-index,${DEFAULT_WIDGET_Z_INDEX});color-scheme:${config.theme.mode === "auto" ? "light dark" : config.theme.mode};font-family:${config.theme.fontFamily};--sm-surface:${isDarkMode ? "#0f172a" : "#ffffff"};--sm-body:${isDarkMode ? "#111827" : "#f7f9fc"};--sm-text:${isDarkMode ? "#f1f5f9" : "#172033"};--sm-border:${isDarkMode ? "#334155" : "#cfd7e6"};--sm-card-border:${isDarkMode ? "#1e293b" : "#e4e9f2"}}
       @media(prefers-color-scheme:dark){:host([data-theme-mode="auto"]){--sm-surface:#0f172a;--sm-body:#111827;--sm-text:#f1f5f9;--sm-border:#334155;--sm-card-border:#1e293b}}
       *,*:before,*:after{box-sizing:border-box}
-      .root{position:fixed;${vertical};${horizontal};font-family:${config.theme.fontFamily};color:var(--sm-text)}
-      .launcher{width:${config.launcher.size}px;height:${config.launcher.size}px;border:0;border-radius:${config.launcher.borderRadius};display:grid;place-items:center;cursor:pointer;color:${config.launcher.color};background:${launcherSvg ? config.launcher.background : "transparent"};box-shadow:0 12px 30px rgba(15,23,42,.28);transition:transform .2s ease}
+      .root{
+        --edge:var(--socialmanager-widget-inset,20px);
+        --size:var(--socialmanager-launcher-size,${config.launcher.size}px);
+        --x:max(var(--edge),env(safe-area-inset-${horizontal},0px));
+        --y:max(var(--edge),env(safe-area-inset-${vertical},0px));
+        position:fixed;${vertical}:var(--y);${horizontal}:var(--x);
+        width:var(--size);height:var(--size);pointer-events:none;
+        font-family:${config.theme.fontFamily};color:var(--sm-text)
+      }
+      .launcher,.panel{pointer-events:auto}
+      .launcher{width:100%;height:100%;border:0;border-radius:${config.launcher.borderRadius};display:grid;place-items:center;cursor:pointer;color:${config.launcher.color};background:${launcherSvg ? config.launcher.background : "transparent"};box-shadow:0 12px 30px rgba(15,23,42,.28);transition:transform .2s ease}
       .launcher:hover{transform:scale(1.05)}.launcher[data-open=true]{background:${config.launcher.background}}.launcher:focus-visible,.icon-button:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid color-mix(in srgb,${config.theme.primaryColor} 45%,white);outline-offset:2px}
       .launcher .open-icon,.launcher .close-icon{display:grid;place-items:center;width:100%;height:100%}.launcher svg{width:56%;height:56%}.launcher img{width:100%;height:100%;object-fit:contain}.launcher[data-open=true] .open-icon{display:none}.launcher[data-open=false] .close-icon{display:none}
       .badge{position:absolute;right:-4px;top:-5px;min-width:21px;height:21px;padding:0 5px;border-radius:999px;display:none;place-items:center;background:#dc2626;color:white;font:700 11px/1 Arial;border:2px solid white}
       .badge[data-count]:not([data-count="0"]){display:grid}
       .badge[hidden]{display:none!important}
-      .panel{position:absolute;${panelVertical};${position.endsWith("right") ? "right:0" : "left:0"};width:min(380px,calc(100vw - 24px));height:min(610px,calc(100vh - ${config.launcher.size + 54}px));display:none;grid-template-rows:auto 1fr auto;overflow:hidden;border:1px solid rgba(148,163,184,.35);border-radius:${config.theme.borderRadius};background:var(--sm-surface);color:var(--sm-text);box-shadow:0 24px 70px rgba(15,23,42,.28)}
+      .panel{position:absolute;${vertical}:calc(100% + 14px);${horizontal}:0;width:min(380px,calc(100vw - var(--x) - 12px));height:min(610px,calc(100dvh - var(--size) - var(--y) - 34px));display:none;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;border:1px solid rgba(148,163,184,.35);border-radius:${config.theme.borderRadius};background:var(--sm-surface);color:var(--sm-text);box-shadow:0 24px 70px rgba(15,23,42,.28)}
       .panel[data-open=true]{display:grid}.header{display:flex;align-items:center;gap:11px;padding:15px;background:${config.theme.primaryColor};color:${config.theme.secondaryColor}}
       .logo{width:38px;height:38px;border-radius:10px;object-fit:cover;background:rgba(255,255,255,.18)}.title{min-width:0;flex:1}.title strong{display:block;font-size:15px}.status{margin-top:2px;font-size:11px;opacity:.85}.icon-button{display:grid;width:34px;height:34px;place-items:center;border:0;border-radius:8px;background:transparent;color:inherit;cursor:pointer}.icon-button:hover{background:rgba(255,255,255,.14)}.icon-button svg{width:19px;height:19px}
       .body{min-height:0;overflow:auto;background:var(--sm-body)}.custom{padding:0 16px}.welcome{margin:14px 16px;padding:11px 13px;border-radius:12px;background:#eaf1ff;color:#203152;font-size:13px;line-height:1.45}
@@ -100,7 +109,10 @@ export class MessagingWidgetView {
       .composer{display:none;grid-template-columns:1fr auto;gap:8px;padding:11px;border-top:1px solid var(--sm-card-border);background:var(--sm-surface)}.composer[data-active=true]{display:grid}.composer textarea{min-height:42px;max-height:104px;resize:none;border:1px solid var(--sm-border);border-radius:10px;padding:10px 11px;font:13px/1.4 inherit;background:var(--sm-surface);color:var(--sm-text)}.send{width:42px;height:42px;border:0;border-radius:10px;background:${config.theme.primaryColor};color:${config.theme.secondaryColor};cursor:pointer;font-size:18px}.send:disabled{opacity:.55;cursor:wait}
       .contacts{display:${contacts ? "flex" : "none"};flex-wrap:wrap;gap:7px;padding:0 16px 16px}.contacts a{border:1px solid var(--sm-border);border-radius:999px;padding:6px 9px;color:var(--sm-text);text-decoration:none;font-size:11px;background:var(--sm-surface)}
       .sm-pulse{animation:pulse 2.2s infinite}.sm-bounce{animation:bounce 2s infinite}@keyframes pulse{0%,100%{box-shadow:0 12px 30px rgba(15,23,42,.28)}50%{box-shadow:0 12px 30px rgba(15,23,42,.28),0 0 0 11px color-mix(in srgb,${config.launcher.background} 18%,transparent)}}@keyframes bounce{0%,85%,100%{transform:translateY(0)}92%{transform:translateY(-8px)}}
-      @media(max-width:560px){.root{left:12px;right:12px;${position.startsWith("top") ? "top:12px" : "bottom:12px"}}.launcher{${position.endsWith("right") ? "margin-left:auto" : ""}}.panel{position:fixed;inset:8px;width:auto;height:auto;border-radius:${config.theme.borderRadius}}}
+      @media(max-width:560px){
+        .root{--edge:var(--socialmanager-widget-inset,12px)}
+        .panel{position:fixed;inset:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));width:auto;height:auto}
+      }
       @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
       ${customCss}
     </style><div class="root">
