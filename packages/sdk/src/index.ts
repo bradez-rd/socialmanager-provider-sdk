@@ -44,6 +44,7 @@ class MessagingWidgetController implements MessagingWidgetPublicApi {
   private config: WidgetConfiguration | null = null;
   private client: MessagingClient | null = null;
   private view: MessagingWidgetView | null = null;
+  private connectionStatus = "";
   private storage: IdentityStorage | null = null;
   private messages: Message[] = [];
   private listeners = new Map<keyof WidgetEventMap, Set<(payload: never) => void>>();
@@ -128,15 +129,14 @@ class MessagingWidgetController implements MessagingWidgetPublicApi {
       this.patchState({ visitor: session.visitor });
       this.view?.setVisitor(session.visitor);
     };
+    this.connectionStatus = !this.config.realtime.enabled
+      ? "Modo HTTP"
+      : remote.availability === "DEGRADED"
+        ? "Modo HTTP (realtime degradado)"
+        : "Conectando…";
     this.mountView();
     this.attachOnlineListener();
     this.attachVisibilityListener();
-
-    if (!this.config.realtime.enabled) {
-      this.view?.setConnectionStatusText("Modo HTTP");
-    } else if (remote.availability === "DEGRADED") {
-      this.view?.setConnectionStatusText("Modo HTTP (realtime degradado)");
-    }
 
     if (storedRestoreToken) {
       try {
@@ -191,7 +191,7 @@ class MessagingWidgetController implements MessagingWidgetPublicApi {
     this.view.setVisitor(this.state.visitor);
     this.view.setConversation(this.state.conversation);
     this.view.setMessages(this.messages);
-    this.view.setConnected(this.state.connected);
+    if (this.state.visitor) this.view.setConnectionStatusText(this.connectionStatus);
     this.view.setUnread(this.state.unreadCount);
     if (this.state.open) this.view.setOpen(true);
   }
@@ -212,6 +212,7 @@ class MessagingWidgetController implements MessagingWidgetPublicApi {
     if (session.restoreToken) this.storage?.write(session.restoreToken);
     this.patchState({ visitor: session.visitor });
     this.view?.setVisitor(session.visitor);
+    this.view?.setConnectionStatusText(this.connectionStatus);
     this.connectRealtime();
 
     const conversations = await this.client.listConversations();
@@ -269,19 +270,25 @@ class MessagingWidgetController implements MessagingWidgetPublicApi {
     document.addEventListener("visibilitychange", this.visibilityListener);
   }
 
+  private setConnectionStatus(text: string): void {
+    this.connectionStatus = text;
+    this.view?.setConnectionStatusText(text);
+  }
+
   private connectRealtime(): void {
     if (!this.client || !this.config?.realtime.enabled) return;
     this.client.connectRealtime({
       onReady: () => {
         this.patchState({ connected: true });
-        this.view?.setConnected(true);
+        this.setConnectionStatus("Conectado");
         this.view?.clearErrorBanner();
         this.emit("connection:changed", { connected: true });
         void this.syncConversationHistory().catch(() => undefined);
       },
       onDisconnected: () => {
+        if (!this.state.connected) return;
         this.patchState({ connected: false });
-        this.view?.setConnected(false);
+        this.setConnectionStatus("Reconectando…");
         this.emit("connection:changed", { connected: false });
       },
       onMessage: (message) => this.receiveMessage(message),
@@ -297,7 +304,7 @@ class MessagingWidgetController implements MessagingWidgetPublicApi {
       },
       onRead: () => undefined,
       onError: (error) => {
-        this.view?.setConnectionStatusText("Sin conexión en tiempo real; esperando reconexión");
+        this.setConnectionStatus("Sin conexión en tiempo real");
         this.emit("error", error);
       },
     });
@@ -413,6 +420,7 @@ class MessagingWidgetController implements MessagingWidgetPublicApi {
     this.messages = [];
     this.pendingFirstMessage = null;
     this.initPromise = null;
+    this.connectionStatus = "";
     this.state = { initialized: false, open: false, connected: false, visitor: null, conversation: null, unreadCount: 0 };
   }
 

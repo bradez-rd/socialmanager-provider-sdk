@@ -119,7 +119,7 @@ export class MessagingWidgetView {
       <button aria-expanded="false" aria-haspopup="dialog" aria-label="Abrir mensajería" class="launcher ${animation}" data-launcher data-open="false" type="button"><span class="open-icon">${launcherIcon}</span><span class="close-icon">${closeSvg}</span></button>
       <span aria-live="polite" class="badge" data-badge data-count="0" ${config.launcher.badge ? "" : "hidden"}>0</span>
       <section aria-label="${this.escape(config.branding.name)}" aria-modal="false" class="panel" data-open="false" data-panel role="dialog">
-        <header class="header">${logoUrl ? `<img alt="" class="logo" src="${this.escape(logoUrl)}">` : ""}<div class="title"><strong>${this.escape(config.branding.name)}</strong><div class="status"><span data-connection>Conectando…</span> · ${this.escape(config.branding.availabilityText)}</div></div><button aria-label="Minimizar conversación" class="icon-button" data-close type="button">${closeSvg}</button></header>
+        <header class="header">${logoUrl ? `<img alt="" class="logo" src="${this.escape(logoUrl)}">` : ""}<div class="title"><strong>${this.escape(config.branding.name)}</strong><div class="status"><span data-connection></span>${this.escape(config.branding.availabilityText)}</div></div><button aria-label="Minimizar conversación" class="icon-button" data-close type="button">${closeSvg}</button></header>
         <div class="body"><div class="custom">${customHtml}</div>${welcomeText ? `<div class="welcome">${this.escape(welcomeText)}</div>` : ""}<p class="error" data-error hidden role="alert"></p>${this.visitorFormTemplate()}<div aria-live="polite" class="messages" data-active="false" data-messages></div><nav aria-label="Otros métodos de contacto" class="contacts">${contacts}</nav></div>
         <form class="composer" data-active="false" data-composer><textarea aria-label="Mensaje" data-message-input maxlength="10000" placeholder="Escribe un mensaje…" required></textarea><button aria-label="Enviar mensaje" class="send" type="submit">➤</button></form>
       </section>
@@ -299,11 +299,7 @@ export class MessagingWidgetView {
   }
 
   setConnectionStatusText(text: string): void {
-    this.connection.textContent = text;
-  }
-
-  setConnected(connected: boolean): void {
-    this.connection.textContent = connected ? "Conectado" : "Reconectando…";
+    this.connection.textContent = text && this.config.branding.availabilityText ? `${text} · ` : text;
   }
 
   setVisitor(visitor: Visitor | null): void {

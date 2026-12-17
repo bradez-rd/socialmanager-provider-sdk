@@ -21,7 +21,7 @@ Los valores en mayúsculas deben sustituirse por los datos generados por SocialM
 Instala el paquete compilado desde [GitHub Releases](https://github.com/bradez-rd/socialmanager-provider-sdk/releases). Para usarlo necesitas un dominio registrado en SocialManager.
 
 ```bash
-npm install https://github.com/bradez-rd/socialmanager-provider-sdk/releases/download/v0.1.1/socialmanager-messaging-widget-0.1.1.tgz
+npm install https://github.com/bradez-rd/socialmanager-provider-sdk/releases/download/v0.1.2/socialmanager-messaging-widget-0.1.2.tgz
 ```
 
 ```ts

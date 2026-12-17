@@ -13,7 +13,7 @@ El archivo generado ya contiene el `widgetId` real. No lo reutilices en un domin
 ## Con npm
 
 ```bash
-npm install https://github.com/bradez-rd/socialmanager-provider-sdk/releases/download/v0.1.1/socialmanager-messaging-widget-0.1.1.tgz
+npm install https://github.com/bradez-rd/socialmanager-provider-sdk/releases/download/v0.1.2/socialmanager-messaging-widget-0.1.2.tgz
 ```
 
 Inicializa una vez, exclusivamente en el navegador:
