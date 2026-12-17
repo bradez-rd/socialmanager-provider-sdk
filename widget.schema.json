@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://socialmanager.local/schemas/messaging-widget.json",
+  "title": "Socialmanager Chat Widget Configuration",
+  "description": "Contrato público de configuración del SDK universal de mensajería web.",
+  "type": "object",
+  "required": ["widgetId"],
+  "additionalProperties": false,
+  "properties": {
+    "widgetId": { "type": "string", "minLength": 1, "description": "Identificador público generado por SocialManager." },
+    "apiBaseUrl": { "type": "string", "format": "uri", "pattern": "^https?://" },
+    "position": { "enum": ["bottom-left", "bottom-right", "top-left", "top-right"], "default": "bottom-left" },
+    "HTML": { "type": "string", "maxLength": 50000, "default": "", "description": "HTML sanitizado; nunca ejecuta JavaScript." },
+    "CSS": { "type": "string", "maxLength": 50000, "default": "", "description": "CSS aislado dentro del Shadow DOM y sanitizado." },
+    "SVG": { "$ref": "#/$defs/svg" },
+    "theme": { "$ref": "#/$defs/theme" },
+    "launcher": { "$ref": "#/$defs/launcher" },
+    "identity": { "$ref": "#/$defs/identity" },
+    "visitorForm": { "$ref": "#/$defs/visitorForm" },
+    "conversation": { "$ref": "#/$defs/conversation" },
+    "contactOthers": { "$ref": "#/$defs/contactOthers" },
+    "realtime": { "$ref": "#/$defs/realtime" },
+    "notifications": { "$ref": "#/$defs/notifications" },
+    "ai": { "$ref": "#/$defs/ai" },
+    "branding": { "$ref": "#/$defs/branding" },
+    "integration": { "$ref": "#/$defs/integration" }
+  },
+  "$defs": {
+    "color": { "type": "string", "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$" },
+    "cssLength": { "type": "string", "pattern": "^\\d+(?:\\.\\d+)?(?:px|rem|em|%)$" },
+    "svg": { "type": "string", "maxLength": 30000, "default": "", "description": "SVG sanitizado sin scripts, eventos ni referencias externas." },
+    "theme": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "primaryColor": { "$ref": "#/$defs/color", "default": "#1768DF" },
+        "secondaryColor": { "$ref": "#/$defs/color", "default": "#FFFFFF" },
+        "mode": { "enum": ["auto", "light", "dark"], "default": "auto" },
+        "fontFamily": { "type": "string", "maxLength": 200, "default": "Arial, sans-serif" },
+        "borderRadius": { "$ref": "#/$defs/cssLength", "default": "12px" }
+      }
+    },
+    "launcher": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "svg", "default": "svg" },
+        "SVG": { "$ref": "#/$defs/svg" },
+        "openSVG": { "$ref": "#/$defs/svg" },
+        "closeSVG": { "$ref": "#/$defs/svg" },
+        "size": { "type": "integer", "minimum": 36, "maximum": 96, "default": 56 },
+        "color": { "$ref": "#/$defs/color", "default": "#FFFFFF" },
+        "background": { "$ref": "#/$defs/color", "default": "#1768DF" },
+        "borderRadius": { "$ref": "#/$defs/cssLength", "default": "50%" },
+        "animation": { "enum": ["none", "pulse", "bounce"], "default": "pulse" },
+        "badge": { "type": "boolean", "default": true }
+      }
+    },
+    "cookieReference": {
+      "oneOf": [
+        { "const": "default" },
+        { "const": "disabled" },
+        {
+          "type": "object",
+          "required": ["mode", "name"],
+          "additionalProperties": false,
+          "properties": {
+            "mode": { "const": "custom" },
+            "name": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,80}$" },
+            "createIfMissing": { "type": "boolean", "default": true },
+            "maxAgeDays": { "type": "integer", "minimum": 1, "maximum": 365, "default": 30 }
+          }
+        }
+      ]
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cookieReference": { "$ref": "#/$defs/cookieReference", "default": "default" },
+        "persistVisitor": { "type": "boolean", "default": true },
+        "restoreHistory": { "type": "boolean", "default": true }
+      }
+    },
+    "visitorField": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean", "default": true },
+        "required": { "type": "boolean", "default": false },
+        "label": { "type": "string", "maxLength": 120 },
+        "type": { "enum": ["text", "tel", "textarea"] },
+        "maxLength": { "type": "integer", "minimum": 1, "maximum": 2000 }
+      }
+    },
+    "visitorForm": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean", "default": true },
+        "fields": {
+          "type": "object",
+          "properties": {
+            "name": { "$ref": "#/$defs/visitorField" },
+            "phone": { "$ref": "#/$defs/visitorField" }
+          },
+          "additionalProperties": { "$ref": "#/$defs/visitorField" }
+        },
+        "skipForReturningVisitors": { "type": "boolean", "default": true },
+        "showOnFirstMessage": { "type": "boolean", "default": false },
+        "allowGuestChat": { "type": "boolean", "default": false },
+        "privacyNotice": { "type": "string", "maxLength": 1000, "default": "" }
+      }
+    },
+    "conversation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "welcomeMessage": { "type": "string", "maxLength": 2000, "default": "¡Hola! ¿En qué podemos ayudarte?" },
+        "autoStart": { "type": "boolean", "default": false },
+        "history": { "type": "boolean", "default": true }
+      }
+    },
+    "customLink": {
+      "type": "object",
+      "required": ["id", "label", "url"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "maxLength": 80 },
+        "label": { "type": "string", "maxLength": 120 },
+        "url": { "type": "string", "format": "uri", "pattern": "^(?:https?|mailto|tel):" },
+        "enabled": { "type": "boolean", "default": true },
+        "SVG": { "$ref": "#/$defs/svg" }
+      }
+    },
+    "contactOthers": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "whatsapp": { "type": "string", "maxLength": 40, "default": "" },
+        "email": { "type": "string", "maxLength": 320, "default": "" },
+        "phone": { "type": "string", "maxLength": 40, "default": "" },
+        "telegram": { "type": "string", "maxLength": 200, "default": "" },
+        "customLinks": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/customLink" }, "default": [] },
+        "order": { "type": "array", "maxItems": 30, "items": { "type": "string", "maxLength": 80 }, "default": [] }
+      }
+    },
+    "realtime": { "type": "object", "additionalProperties": false, "properties": { "enabled": { "type": "boolean", "default": true } } },
+    "notifications": { "type": "object", "additionalProperties": false, "properties": { "enabled": { "type": "boolean", "default": true }, "sound": { "type": "boolean", "default": false } } },
+    "ai": { "type": "object", "additionalProperties": false, "properties": { "enabled": { "type": "boolean", "default": false } } },
+    "branding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "maxLength": 120, "default": "SocialManager Chat" },
+        "logoUrl": { "type": "string", "default": "" },
+        "availabilityText": { "type": "string", "maxLength": 120, "default": "Disponible" }
+      }
+    },
+    "integration": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "repositoryUrl": { "type": "string", "format": "uri", "default": "" } }
+    }
+  }
+}

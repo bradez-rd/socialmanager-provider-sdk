@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="socialmanager-widget-id" content="">
+    <meta name="socialmanager-api-url" content="">
+    <title>Integración Vanilla de Socialmanager Chat</title>
+  </head>
+  <body>
+    <main>
+      <h1>Sitio anfitrión</h1>
+      <p>Configura el ID del widget y el origen de la API en las dos etiquetas meta antes de ejecutar este ejemplo.</p>
+    </main>
+    <script type="module">
+      import { MessagingWidget } from "../../dist/index.js";
+      const widgetId = document.querySelector('meta[name="socialmanager-widget-id"]')?.content.trim();
+      if (!widgetId) throw new Error("Falta el widgetId generado por SocialManager");
+      const apiBaseUrl = document.querySelector('meta[name="socialmanager-api-url"]')?.content.trim();
+      if (!apiBaseUrl) throw new Error("Falta el origen de la API de SocialManager");
+      await MessagingWidget.init({ widgetId, apiBaseUrl });
+    </script>
+  </body>
+</html>
